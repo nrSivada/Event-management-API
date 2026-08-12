@@ -2,8 +2,11 @@ const fs = require("fs");
 const path = require("path");
 
 const file = path.join(__dirname, "../data/events.json");
-const addEvent = (req, res) => {
-    const events =  JSON.parse(fs.readFileSync(file,"utf-8"));
+const addEvent = async (req, res) => {
+    try{
+        const data= await fs.promises.readFile(file,"utf-8");
+    
+    const events =  JSON.parse(data);
 
     const {EventID, EventName, Description, Date, StartTime, EndTime, Venue, OrganizerEmail}= req.body;
 
@@ -52,23 +55,42 @@ const addEvent = (req, res) => {
 
     events.push(newEvent);
 
-    fs.writeFileSync(file, JSON.stringify(events, null, 2));
+    await fs.promises.writeFileSync(file, JSON.stringify(events, null, 2),"utf-8");
 
     res.status(201).json({
         message: "Event added successfully.",
         event: newEvent
     })
 }
+catch(error){
+    console.log(error);
 
-const getEvents = (req, res)=> {
-    const events = JSON.parse(fs.readFileSync(file, "utf-8"));
+    res.status(500).json({
+        message: "Internal server error."
+    });
+}
+};
+
+const getEvents = async(req, res)=> {
+    try{
+        const data = await fs.promises.readFile(file, "utf-8");
+    
+        const events = JSON.parse(data);
 
     res.status(200).json({
         message: "Events list generated.",
         events: events
     })
+}
+catch(error){
+    console.log(error);
+    res.status(500).json({
+        message: "Internal server error."
+    });
+}
 
 }
+
 
 const getEventById = (req, res) => {
     const events = JSON.parse(fs.readFileSync(file, "utf-8"));
