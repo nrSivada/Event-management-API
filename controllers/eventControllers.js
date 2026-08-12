@@ -111,7 +111,7 @@ const getEventById = async (req, res) => {
         event: eventId
     })
 }
-catch{
+catch(error){
     console.log(error);
 
     res.status(500).json({
