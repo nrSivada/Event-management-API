@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 
 const file = path.join(__dirname, "../data/events.json");
 const addEvent = async (req, res) => {
@@ -22,7 +23,7 @@ const addEvent = async (req, res) => {
         })
     }
 
-    if(!OrganizerEmail.includes("@")){
+    if(!emailRegex.test(OrganizerEmail)){
         return res.status(400).json({
             message: "Please provide a valid email address."
         })
